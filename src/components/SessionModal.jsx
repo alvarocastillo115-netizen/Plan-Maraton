@@ -4,6 +4,7 @@ import { fillTokens } from "../lib/paces.js";
 import { fmtKm, paceFromLog } from "../lib/stats.js";
 import { routineFor } from "../data/strength.js";
 import { metaFor, categoryOf } from "./SessionRow.jsx";
+import { DYN_METRICS, zoneOf, cadenceTarget } from "../lib/dynamics.js";
 
 const INTENSITY = { E: "Fácil", M: "Ritmo maratón", T: "Umbral", I: "Intervalos", mix: "Cuestas / mixto" };
 
@@ -43,6 +44,8 @@ export default function SessionModal({ entry, state, training, onClose, onToggle
 
   const pace = paceFromLog(log);
   const setEx = (id, value) => onLog(s.id, { ex: { ...(log.ex || {}), [id]: value } });
+  const setDyn = (id, value) => onLog(s.id, { dyn: { ...(log.dyn || {}), [id]: value } });
+  const cadTarget = cadenceTarget(sessionDate(week.n, day));
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -130,6 +133,30 @@ export default function SessionModal({ entry, state, training, onClose, onToggle
                   <label>Ritmo medio</label>
                   <div className="pace-out">{pace || "—"}</div>
                 </div>
+                <div className="field full dyn-head">
+                  <span className="dyn-title">Dinámica de carrera (Garmin)</span>
+                  <span className="hint">
+                    Promedios de la actividad.
+                    {cadTarget && s.intensity === "E" ? ` Meta de cadencia en fáciles: ${cadTarget.min}-${cadTarget.max} spm.` : ""}
+                  </span>
+                </div>
+                {DYN_METRICS.map((m) => {
+                  const zone = zoneOf(m.id, log.dyn?.[m.id]);
+                  return (
+                    <div className="field" key={m.id}>
+                      <label htmlFor={`dyn-${m.id}`}>{m.label} ({m.unit})</label>
+                      <input
+                        id={`dyn-${m.id}`}
+                        className="input"
+                        inputMode="decimal"
+                        placeholder={m.placeholder}
+                        value={log.dyn?.[m.id] || ""}
+                        onChange={(e) => setDyn(m.id, e.target.value)}
+                      />
+                      {zone && <span className="dyn-zone">Zona Garmin: {zone}</span>}
+                    </div>
+                  );
+                })}
               </>
             )}
             <div className="field full">

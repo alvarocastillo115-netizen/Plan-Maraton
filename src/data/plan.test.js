@@ -12,6 +12,11 @@ const flat = WEEKS.flatMap((w) => DAY_KEYS.flatMap((d) => (w.days[d] || []).map(
 const hard = (s) =>
   !s.optional && (s.kind === "race" || s.kind === "test" || ["T", "I", "M"].includes(s.intensity) || s.intensity === "mix" || s.km >= 20);
 
+
+// Desde la semana 7: solo maratón y todo en asfalto
+const NEW = WEEKS.filter((w) => w.n >= 7);
+const onDate = (y, m, d) => flat.filter((x) => daysBetween(x.date, new Date(y, m, d)) === 0);
+
 describe("calendario", () => {
   it("17 semanas que empiezan el lunes 19 oct 2026", () => {
     expect(WEEKS).toHaveLength(17);
@@ -20,14 +25,13 @@ describe("calendario", () => {
     WEEKS.forEach((w, i) => expect(w.n).toBe(i + 1));
   });
 
-  it("Ultravolcanes cae el domingo 24 ene (semana 14) y el maratón el domingo 14 feb (semana 17)", () => {
+  it("una sola carrera: el maratón, domingo 14 feb (semana 17)", () => {
+    expect(RACES).toHaveLength(1);
     const races = flat.filter((x) => x.s.kind === "race");
-    expect(races).toHaveLength(2);
-    const [trail, mar] = races;
-    expect(daysBetween(trail.date, fromParts(RACES[0].date))).toBe(0);
-    expect(daysBetween(mar.date, fromParts(RACES[1].date))).toBe(0);
-    expect([trail.w.n, trail.d, mar.w.n, mar.d]).toEqual([14, "sun", 17, "sun"]);
-    expect(trail.date.getDay()).toBe(0);
+    expect(races).toHaveLength(1);
+    const [mar] = races;
+    expect(daysBetween(mar.date, fromParts(RACES[0].date))).toBe(0);
+    expect([mar.w.n, mar.d]).toEqual([17, "sun"]);
     expect(mar.date.getDay()).toBe(0);
   });
 
@@ -36,6 +40,22 @@ describe("calendario", () => {
       expect(PHASES[w.phase]).toBeTruthy();
       for (const d of DAY_KEYS) expect(Array.isArray(w.days[d])).toBe(true);
     }
+  });
+
+  it("entrenos abiertos: sáb 5 dic 24 km y dom 17 ene 33 km", () => {
+    const [dec] = onDate(2026, 11, 5);
+    const [jan] = onDate(2027, 0, 17);
+    expect(dec.s.km).toBe(24);
+    expect(jan.s.km).toBe(33);
+    for (const x of [dec, jan]) expect(x.s.title).toMatch(/ENTRENO ABIERTO/);
+  });
+
+  it("Guatemala (jue 7 - dom 10 ene): sin sesiones obligatorias; el largo va el miércoles", () => {
+    for (let d = 7; d <= 10; d++) {
+      for (const x of onDate(2027, 0, d)) expect(x.s.kind === "rest" || x.s.optional, x.s.id).toBe(true);
+    }
+    const [wed] = onDate(2027, 0, 6);
+    expect(wed.s.km).toBeGreaterThanOrEqual(20);
   });
 });
 
@@ -71,37 +91,33 @@ describe("integridad de sesiones", () => {
     }
   });
 
-  it("2 días de descanso total por semana: lunes y sábado (semana 17: lunes y viernes)", () => {
-    for (const w of WEEKS) {
-      const off = DAY_KEYS.filter((d) => w.days[d].every((s) => s.kind === "rest"));
-      expect(off, `semana ${w.n}`).toEqual(w.n === 17 ? ["mon", "fri"] : ["mon", "sat"]);
+  it("desde la semana 7 no hay trail ni Ultravolcanes: todo en asfalto", () => {
+    for (const { s, w } of flat) {
+      if (w.n < 7 || s.kind === "strength" || s.kind === "rest") continue;
+      expect(s.surface, s.id).toBe("asfalto");
+      expect(s.dplus, s.id).toBe(0);
     }
   });
 
-  it("la intensidad se mantiene: 5 días de carrera y las 5 sesiones de fuerza de cada semana", () => {
-    for (const w of WEEKS) {
-      const runDays = DAY_KEYS.filter((d) => w.days[d].some((s) => s.km > 0 && !s.optional));
-      if (w.n !== 11) expect(runDays, `semana ${w.n}`).toHaveLength(5);
-      const strength = allSessions(w).filter((s) => s.kind === "strength").map((s) => s.routine);
-      expect(strength).toContain("upperA");
-      if (w.n < 17) {
-        expect(strength).toEqual(expect.arrayContaining(["upperA", "upperB", "coreA", "coreB"]));
+  it("semana tipo: lunes y sábado solo tren superior opcional; miércoles y viernes solo correr; jueves piernas + core sin correr", () => {
+    for (const w of NEW.filter((x) => ![7, 12, 17].includes(x.n))) {
+      for (const d of ["mon", "sat"]) {
+        expect(w.days[d].map((s) => s.routine), `semana ${w.n} ${d}`).toEqual([d === "mon" ? "upperA" : "upperB"]);
+        expect(w.days[d][0].optional).toBe(true);
       }
+      for (const d of ["wed", "fri"]) expect(w.days[d].every((s) => s.kind === "run"), `semana ${w.n} ${d}`).toBe(true);
+      const thu = w.days.thu.map((s) => s.routine);
+      expect(thu[0], `semana ${w.n}`).toMatch(/^legs/);
+      expect(thu[1]).toBe("coreA");
+      expect(w.days.thu.some((s) => s.km > 0)).toBe(false);
+      expect(w.days.tue.every((s) => s.kind !== "strength"), `semana ${w.n} martes`).toBe(true);
     }
   });
 
-  it("la fuerza nunca cae en días de descanso ni en días de trail con carga", () => {
-    for (const { s, d, w } of flat) {
-      if (s.kind !== "strength") continue;
-      expect(["mon", "sat"], `${s.id}`).not.toContain(d);
-      if (d === "thu") expect(w.days.thu[0].intensity, `${s.id}`).toBe("E");
-    }
-  });
-
-  it("el trail solo se hace entre semana y los largos del domingo son en asfalto", () => {
-    for (const { s, d, w } of flat) {
-      if (s.surface === "trail" && s.kind !== "race") expect(["mon", "tue", "wed", "thu", "fri"]).toContain(d);
-      if (d === "sun" && s.kind === "run") expect(s.surface, `semana ${w.n}`).toBe("asfalto");
+  it("desde la semana 7: 4 días de carrera obligatorios (3 en Año Nuevo y en la semana de Guatemala)", () => {
+    for (const w of NEW) {
+      const runDays = DAY_KEYS.filter((d) => w.days[d].some((s) => s.km > 0 && !s.optional));
+      expect(runDays.length, `semana ${w.n}`).toBe([11, 12].includes(w.n) ? 3 : 4);
     }
   });
 
@@ -111,18 +127,28 @@ describe("integridad de sesiones", () => {
     for (const [i, x] of byDate) expect(byDate.has(i + 1), `${x.s.id} seguido de otra sesión dura`).toBe(false);
   });
 
-  it("la fuerza de piernas nunca va el sábado ni en semanas de carrera", () => {
-    for (const { s, d, w } of flat) {
-      if (s.routine?.startsWith("legs")) {
-        expect(d).not.toBe("sat");
-        expect([14, 17]).not.toContain(w.n);
-      }
+  it("la fuerza de piernas nunca va el sábado, ni el día antes de un largo, ni en la semana del maratón", () => {
+    for (const { s, d, w, date } of flat) {
+      if (!s.routine?.startsWith("legs")) continue;
+      expect(d).not.toBe("sat");
+      expect(w.n).not.toBe(17);
+      const next = flat.filter((x) => daysBetween(date, x.date) === 1);
+      expect(next.some((x) => x.s.km >= 20), `${s.id} antes de un largo`).toBe(false);
+    }
+  });
+
+  it("tibias: sin saltos en las rutinas de piernas que se usan desde la semana 7, y siempre sóleo y tibial", () => {
+    const used = new Set(flat.filter((x) => x.w.n >= 7 && x.s.routine?.startsWith("legs")).map((x) => x.s.routine));
+    for (const r of used) {
+      const ids = routineFor(r).exercises.map((e) => e.id);
+      expect(ids, r).not.toContain("pogo");
+      expect(ids, r).toEqual(expect.arrayContaining(["soleus", "tib"]));
     }
   });
 });
 
 describe("carga", () => {
-  const longest = (w) => Math.max(...allSessions(w).filter((s) => s.kind === "run").map((s) => s.km));
+  const longest = (w) => Math.max(...allSessions(w).filter((s) => s.kind === "run" && !s.optional).map((s) => s.km));
 
   it("la tirada larga nunca supera en más de 15 % la más larga de las 4 semanas anteriores", () => {
     for (let i = 4; i < 16; i++) {
@@ -131,17 +157,11 @@ describe("carga", () => {
     }
   });
 
-  it("el desnivel de los jueves crece hasta ≥ 2/3 del de Ultravolcanes antes de la carrera", () => {
-    const trailRace = flat.find((x) => x.s.kind === "race" && x.s.surface === "trail").s;
-    expect(trailRace.dplus).toBe(RACES[0].dplus);
-    const thu = WEEKS.slice(0, 13).map((w) => w.days.thu[0].dplus);
-    expect(Math.max(...thu)).toBeGreaterThanOrEqual((RACES[0].dplus * 2) / 3);
-    expect(thu[11]).toBe(Math.max(...thu)); // el pico de desnivel va en la semana 12
-  });
-
-  it("pico de 32 km en la semana 12 y pico de volumen ≤ 75 km", () => {
-    expect(longest(WEEKS[11])).toBe(32);
-    expect(Math.max(...WEEKS.map(plannedKm))).toBeLessThanOrEqual(75);
+  it("el largo más largo es el entreno abierto de 33 km (semana 13) y el pico semanal desde la semana 7 es ≤ 66 km", () => {
+    const max = Math.max(...WEEKS.slice(0, 16).map(longest));
+    expect(max).toBe(33);
+    expect(longest(WEEKS[12])).toBe(33);
+    expect(Math.max(...NEW.map(plannedKm))).toBeLessThanOrEqual(66);
   });
 
   it("las semanas de asimilación bajan al menos 15 % respecto a la anterior", () => {
@@ -151,7 +171,7 @@ describe("carga", () => {
   });
 
   it("taper: semana 16 ≤ 80 % del pico y semana 17 (sin el maratón) ≤ 50 %", () => {
-    const peak = Math.max(...WEEKS.map(plannedKm));
+    const peak = Math.max(...NEW.map(plannedKm));
     expect(plannedKm(WEEKS[15])).toBeLessThanOrEqual(peak * 0.8);
     const w17 = plannedKm(WEEKS[16]) - 42.2;
     expect(w17).toBeLessThanOrEqual(peak * 0.5);

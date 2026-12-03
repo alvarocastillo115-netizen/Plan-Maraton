@@ -1,11 +1,12 @@
 import { PHASES } from "../data/plan.js";
 import { fmtRange, locate } from "../lib/dates.js";
-import { plannedKm, plannedDplus, weekKmDone, weekComplete, fmtKm } from "../lib/stats.js";
+import { allSessions, plannedKm, plannedDplus, weekKmDone, weekComplete, fmtKm } from "../lib/stats.js";
 import { fillTokens } from "../lib/paces.js";
 import WeekDays from "./WeekDays.jsx";
-import { CATEGORIES } from "./SessionRow.jsx";
+import { CATEGORIES, categoryOf } from "./SessionRow.jsx";
 
-const RACE_WEEKS = { 14: "⛰️", 17: "🏁" };
+// 🏃 entrenos abiertos en el recorrido · ✈️ Guatemala · 🏁 maratón
+const RACE_WEEKS = { 7: "🏃", 12: "✈️", 13: "🏃", 17: "🏁" };
 
 export default function PlanView({ weeks, week, setWeek, now, state, training, onOpen, onToggle }) {
   const w = weeks[week - 1];
@@ -72,7 +73,7 @@ export default function PlanView({ weeks, week, setWeek, now, state, training, o
           )}
         </div>
         <div className="legend" style={{ margin: "6px 0 10px" }}>
-          {Object.entries(CATEGORIES).map(([k, label]) => (
+          {Object.entries(CATEGORIES).filter(([k]) => allSessions(w).some((s) => categoryOf(s) === k)).map(([k, label]) => (
             <span key={k}><span className="dot" style={{ background: `var(--${k})` }} /> {label}</span>
           ))}
         </div>

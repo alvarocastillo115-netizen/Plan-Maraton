@@ -91,7 +91,7 @@ export default function GuideView({ state, onReplace, notify }) {
       <div className="card">
         <div className="card-title">Instalar en tu iPhone</div>
         <p className="p">
-          Abre la app en Safari, toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>. Se abre a pantalla completa y funciona sin conexión, útil en El Espino.
+          Abre la app en Safari, toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>. Se abre a pantalla completa y funciona sin conexión, útil en la calle.
         </p>
       </div>
     </div>

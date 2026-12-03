@@ -6,8 +6,8 @@ export default function Header({ now }) {
     <header className="header">
       <div>
         <div className="eyebrow">ALVARO · CICLO 2026-27</div>
-        <h1 className="title">TRAIL + 42K</h1>
-        <div className="subtitle">17 semanas · 5 días de carrera · 2 de descanso total</div>
+        <h1 className="title">MARATÓN 42K</h1>
+        <div className="subtitle">17 semanas · 4 días de carrera · piernas los jueves</div>
       </div>
       <div className="countdowns">
         {RACES.map((r) => {

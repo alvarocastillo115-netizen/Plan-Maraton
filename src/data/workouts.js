@@ -144,7 +144,7 @@ export const marathonPace = (title, km, lines, o = {}) =>
     },
   });
 
-// ---------- TRAIL EN EL ESPINO ----------
+// ---------- TRAIL EN EL ESPINO (solo semanas 1-6, historial) ----------
 const TRAIL_VARIANTS = {
   cortas: (reps) => [
     `Dentro del recorrido: ${reps} cuestas de 45 s en una pendiente fuerte (8-15 %) a RPE 8.`,
@@ -228,6 +228,22 @@ export const longRun = (week, km, o = {}) => {
   });
 };
 
+// ---------- ENTRENOS ABIERTOS DEL MARATÓN (en el recorrido oficial, salida 5:30 am) ----------
+export const openTraining = (week, km, o = {}) =>
+  longRun(week, km, {
+    title: `ENTRENO ABIERTO · ${km} km en el recorrido del maratón`,
+    purpose:
+      o.purpose ||
+      `Largo de ${km} km sobre el recorrido real del maratón, con salida a las 5:30 am. Además de la resistencia, hoy aprendes el terreno: dónde están las subidas, las curvas, la sombra y los puestos.`,
+    segments: o.segments,
+    claves: [
+      "HORARIO (salida 5:30 am): alarma a las 2:45-3:00 am, desayuno de 80-115 g de carbohidratos a las 3:00-3:30 am (2-2.5 h antes) y llegada a las 5:00 am. Acuéstate la noche anterior a las 8:00-8:30 pm.",
+      "Es un entreno, no una carrera: el grupo va a salir rápido. Corre TU ritmo fácil aunque te quedes atrás.",
+      "Apunta en qué km están las subidas y dónde pega el sol: el día del maratón ya lo sabrás.",
+      ...(o.claves || []),
+    ],
+  });
+
 // ---------- PRUEBAS DE CALIBRACIÓN ----------
 export const timeTrial = (dist, km) =>
   run({
@@ -252,33 +268,6 @@ export const timeTrial = (dist, km) =>
   });
 
 // ---------- CARRERAS ----------
-export const trailRace = () =>
-  run({
-    kind: "race",
-    surface: "trail",
-    title: "ULTRAVOLCANES 21K · ~1,200 m D+ · para disfrutar",
-    km: 21,
-    dplus: 1200,
-    intensity: "E",
-    det: {
-      objetivo:
-        "Disfrutar y sumar la última gran sesión de resistencia antes del maratón. Tu carrera A es dentro de 3 semanas: hoy NO se corre a tope. Con ~1,200 m de desnivel, calcula entre 3 h 15 min y 4 h en movimiento.",
-      calentamiento: "10 min de caminata y trote muy suave. Nada más: la carrera es tu calentamiento.",
-      ejecucion: [
-        "Esfuerzo RPE 5-6 todo el día. Pulso mayormente en {FC_E} con picos en las subidas; si te pasas de {FC_M} por mucho tiempo, camina.",
-        "Power hike en TODA cuesta empinada desde el principio. Con 57 m de desnivel por km, vas a caminar mucho: es lo correcto. Correr cuestas hoy no te da nada para el maratón.",
-        "Bajadas controladas, pasos cortos y sin frenar en seco. Probablemente bajes lo mismo que subes: ese daño excéntrico del cuádriceps es lo que más tarda en recuperarse y lo que más pone en riesgo el maratón.",
-        "Nutrición: 1 GU cada 20-25 min desde el minuto 20. Lleva 1-1.5 L de líquido con electrolitos además de lo que den en los puestos.",
-      ],
-      claves: [
-        "Si el terreno está extremo (como la lluvia de Comasagua) o llegas con molestias, está bien no correrla: el maratón manda.",
-        "Si las piernas te piden apretar en el último tercio, hazlo en las subidas, nunca en las bajadas.",
-        "Toma fotos, habla con la gente, disfruta. Ese es el objetivo.",
-        "Al terminar: come carbohidratos y proteína en la primera hora y camina 10-15 min.",
-      ],
-    },
-  });
-
 export const marathonRace = () =>
   run({
     kind: "race",
@@ -297,7 +286,7 @@ export const marathonRace = () =>
         "Nutrición: 1 GU cada 20 min desde el minuto 20 + agua en cada puesto. Sodio desde la primera hora: a las 6-7 am ya hará calor.",
       ],
       claves: [
-        "Desayuno de 1-1.5 g de carbohidratos por kg (80-115 g) a la 1:30-2:00 am: pan blanco con miel, banano, bebida isotónica. Es el mismo que ensayaste en los largos de las semanas 12 y 13.",
+        "Desayuno de 1-1.5 g de carbohidratos por kg (80-115 g) a la 1:30-2:00 am: pan blanco con miel, banano, bebida isotónica. Es el mismo que ensayaste en el entreno abierto de 33 km y en el largo del 24 de enero.",
         "La noche importante es la del jueves: duerme 8-9 h. El sábado acuéstate a las 7:30-8:00 pm aunque no duermas mucho.",
         "Nada nuevo hoy: ni zapatillas, ni geles, ni ropa. Revisa si el recorrido tiene iluminación; si no, lleva una linterna de pecho o frontal ligera.",
         "Confía en el plan.",

@@ -267,3 +267,25 @@ details.g[open] summary::after { content: "–"; }
 .next-key { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
 .next-key .dot { vertical-align: middle; }
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 14px; }
+
+/* ---------- Dinámica de carrera ---------- */
+.dyn-head { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.dyn-title { font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase; color: var(--ink); }
+.dyn-zone { font-size: 11.5px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.seg button { border: 0; background: var(--card-2); color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 10px; min-height: 32px; cursor: pointer; }
+.seg button.on { background: var(--green); color: #fff; }
+.dyn-list { display: flex; flex-direction: column; }
+.dyn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dyn-row:last-child { border-bottom: 0; }
+.dyn-info { display: flex; flex-direction: column; min-width: 0; }
+.dyn-val { font-family: var(--cond); font-weight: 800; font-size: 22px; line-height: 1.1; color: var(--ink); }
+.dyn-val small { font-size: 13px; font-weight: 600; color: var(--muted); }
+.dyn-sub { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.spark { flex: none; overflow: visible; }
+.spark-band { fill: var(--track-light); }
+.spark-line { fill: none; stroke: var(--asfalto); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-dot { fill: var(--asfalto); stroke: var(--card); stroke-width: 2; }
+.spark-hit { fill: transparent; cursor: default; }
+.spark-hit:hover { fill: var(--asfalto); fill-opacity: 0.15; }
+@media (max-width: 420px) { .spark { width: 110px; } }

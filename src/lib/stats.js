@@ -84,6 +84,11 @@ export function dashboard(weeks, state, now) {
 
   const dplusDone = all.reduce((a, x) => a + (state.done[x.s.id] ? x.s.dplus || 0 : 0), 0);
 
+  // Tirada más larga completada (km reales si se registraron) y la más larga del plan sin contar la carrera
+  const trainingRuns = all.filter((x) => isRun(x.s) && x.s.kind !== "race");
+  const longestDone = Math.max(0, ...trainingRuns.map((x) => kmDoneFor(x.s, state)));
+  const longestPlanned = Math.max(0, ...trainingRuns.filter((x) => !x.s.optional).map((x) => x.s.km));
+
   // Última carga registrada de un ejercicio (la más reciente en el calendario)
   const lastLoad = (exId) => {
     for (let i = all.length - 1; i >= 0; i--) {
@@ -103,6 +108,8 @@ export function dashboard(weeks, state, now) {
       rpe: rpes.length ? rpes.reduce((a, n) => a + n, 0) / rpes.length : null,
     },
     dplusDone,
+    longestDone,
+    longestPlanned,
     lastLoad,
   };
 }

@@ -75,7 +75,7 @@ export default function PacesView({ settings, training, onChange, onReset }) {
             ))}
           </tbody>
         </table>
-        <p className="hint" style={{ marginTop: 10 }}>En El Espino ignora el ritmo: usa pulso y RPE. Con calor, el pulso manda también en asfalto.</p>
+        <p className="hint" style={{ marginTop: 10 }}>Con calor o humedad, el pulso manda: 10-20 s/km más lento y el mismo estímulo.</p>
       </div>
 
       <div className="card">

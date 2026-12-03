@@ -4,6 +4,7 @@ import { fillTokens, formatPace } from "../lib/paces.js";
 import { PHASES } from "../data/plan.js";
 import { CATEGORIES, categoryOf } from "./SessionRow.jsx";
 import Progress from "./Progress.jsx";
+import Dynamics from "./Dynamics.jsx";
 
 const isKey = (s) =>
   !s.optional && (s.kind === "race" || s.kind === "test" || ["T", "I", "M"].includes(s.intensity) || s.km >= 20 || (s.surface === "trail" && s.intensity === "mix"));
@@ -107,7 +108,12 @@ export default function TodayView({ weeks, now, state, training, goToWeek, goToT
         />
         <Tile label="SESIONES" value={`${t.reqDone}/${t.req}`} sub={t.optDone ? `+${t.optDone} opcionales` : "del plan completo"} />
         <Tile label="FUERZA" value={`${t.strengthDone}/${t.strength}`} sub="sesiones de gimnasio" accent="var(--superior)" />
-        <Tile label="D+ HECHO" value={`${fmtKm(dash.dplusDone)} m`} sub={`de ${fmtKm(t.dplus)} m del plan`} accent="var(--trail)" />
+        <Tile
+          label="LARGO MÁS LARGO"
+          value={dash.longestDone ? `${fmtKm(dash.longestDone)} km` : "—"}
+          sub={`el plan llega a ${fmtKm(dash.longestPlanned)} km antes del maratón`}
+          accent="var(--asfalto)"
+        />
       </div>
 
       {/* ---------- KM POR SEMANA ---------- */}
@@ -140,7 +146,7 @@ export default function TodayView({ weeks, now, state, training, goToWeek, goToT
             );
           })}
         </div>
-        <p className="hint" style={{ marginTop: 6 }}>Toca una barra para abrir esa semana. Semana 14: Ultravolcanes · semana 17: maratón.</p>
+        <p className="hint" style={{ marginTop: 6 }}>Toca una barra para abrir esa semana. Semanas 7 y 13: entrenos abiertos (24 y 33 km) · semana 17: maratón.</p>
       </div>
 
       {/* ---------- ESTA SEMANA ---------- */}
@@ -195,6 +201,9 @@ export default function TodayView({ weeks, now, state, training, goToWeek, goToT
           </div>
         )}
       </div>
+
+      {/* ---------- DINÁMICA DE CARRERA ---------- */}
+      <Dynamics weeks={weeks} state={state} now={now} />
 
       {/* ---------- RITMOS Y FUERZA ---------- */}
       <div className="two-col">

@@ -9,19 +9,8 @@ export const ATHLETE = {
   weightKg: 77.1, // 170 lb
 };
 
+// Ultravolcanes 21K (24 ene) se canceló el 2 dic 2026: el ciclo queda solo para el maratón.
 export const RACES = [
-  {
-    id: "trail",
-    name: "Ultravolcanes 21K",
-    short: "ULTRAVOLCANES",
-    date: [2027, 0, 24],
-    km: 21,
-    dplus: 1200,
-    start: null,
-    surface: "trail",
-    priority: "B",
-    goal: "Disfrutar · RPE 5-6 · power hike en las subidas · sin atacar bajadas",
-  },
   {
     id: "marathon",
     name: "Maratón El Salvador",

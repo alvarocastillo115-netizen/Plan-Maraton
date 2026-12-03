@@ -1,11 +1,8 @@
-# Trail + 42K · Plan de entrenamiento
+# Maratón 42K · Plan de entrenamiento
 
-Aplicación web para seguir un plan de 17 semanas que prepara dos carreras:
+Aplicación web para seguir un plan de 17 semanas hacia el **Maratón El Salvador** (asfalto), domingo 14 de febrero de 2027.
 
-- **Ultravolcanes 21K** (trail), domingo 24 de enero de 2027. Carrera B, para disfrutar.
-- **Maratón El Salvador** (asfalto), domingo 14 de febrero de 2027. Carrera A.
-
-El plan empieza el lunes 19 de octubre de 2026 e incluye 5 días de carrera, 3 días de fuerza y 2 días de descanso total por semana para mantener la masa muscular de brazos y abdomen. El plan completo, día por día, está en [PLAN.md](PLAN.md).
+El plan empieza el lunes 19 de octubre de 2026. Desde la semana 7 (30 de noviembre) Ultravolcanes 21K quedó fuera y todo se corre en asfalto: 4 días de carrera (martes calidad, miércoles y viernes fáciles, domingo largo), piernas y core los jueves, y tren superior opcional los lunes y sábados. Incluye los entrenos abiertos en el recorrido (5 de diciembre, 24 km; 17 de enero, 33 km) y la semana de viaje a Guatemala (7-10 de enero). El plan completo, día por día, está en [PLAN.md](PLAN.md).
 
 ## Funciones
 
@@ -15,7 +12,7 @@ El plan empieza el lunes 19 de octubre de 2026 e incluye 5 días de carrera, 3 d
 - **Registro**: km reales, tiempo, pulso medio, RPE y notas. El ritmo medio se calcula solo.
 - **Fuerza**: ejercicios con series, repeticiones y carga, registro por ejercicio y "última vez" para progresar.
 - **Ritmos**: calculadora VDOT (Jack Daniels) y zonas de pulso Karvonen. Al introducir el resultado de una prueba, todo el plan se recalcula.
-- **Guía**: estrategia, combinación asfalto/trail, nutrición, equipo, reglas y fuentes científicas.
+- **Guía**: estrategia, semana tipo, prevención de dolor de tibias, nutrición, equipo, reglas y fuentes científicas.
 - **Respaldo**: exportar e importar el progreso en JSON.
 - **Instalable y sin conexión** en iPhone (PWA) y con modo oscuro automático.
 
